@@ -1,0 +1,15 @@
+# OBS test build for every pull request. Publishing is done separately, by the
+# push webhook that updates home:polter:devass/beszel-agent from main.
+pr_build:
+  steps:
+    - branch_package:
+        source_project: home:polter:devass
+        source_package: beszel-agent
+        target_project: home:polter:CI
+    - set_flags:
+        flags:
+          - type: publish
+            status: disable
+            project: home:polter:CI
+  filters:
+    event: pull_request

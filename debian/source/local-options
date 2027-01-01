@@ -1,0 +1,9 @@
+# dpkg-source's built-in list: VCS files, editor backups and the like
+tar-ignore
+# CI config, build output and the Go modules fetched by OBS
+tar-ignore = .obs
+tar-ignore = _debbuild
+tar-ignore = build-gomodcache
+# Upstream files the agent doesn't need; internal/site is the hub's web UI
+tar-ignore = beszel/.github
+tar-ignore = beszel/internal/site

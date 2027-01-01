@@ -1,0 +1,55 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+# Upstream source is the beszel/ git submodule; this repo only carries the
+# packaging. All Go inputs come from build-gomodcache/, a GOPROXY tree that
+# OBS fetches server-side from the entries in the top-level go.sum and checks
+# against their h1: hashes (obs-build PBuild/RemoteAssets.pm
+# golang_parse/golang_fetch). That go.sum is upstream's plus the Go toolchain
+# modules; see debian/bump.sh.
+GO_VERSION := 1.27.5
+
+export CGO_ENABLED = 0
+export GOTOOLCHAIN = local
+export GOPROXY = file://$(CURDIR)/build-gomodcache
+export GOSUMDB = off
+export GOFLAGS = -mod=readonly -modcacherw -trimpath
+export GOMODCACHE = $(CURDIR)/_debbuild/gomodcache
+export GOCACHE = $(CURDIR)/_debbuild/gocache
+export GOPATH = $(CURDIR)/_debbuild/gopath
+
+TOOLCHAIN_VERSION := v0.0.1-go$(GO_VERSION).linux-$(DEB_HOST_ARCH)
+GOROOT_DIR := $(CURDIR)/_debbuild/src/golang.org/toolchain@$(TOOLCHAIN_VERSION)
+GO := $(GOROOT_DIR)/bin/go
+
+# NVML GPU monitoring is only implemented for glibc on amd64.
+ifeq ($(DEB_HOST_ARCH),amd64)
+GO_TAGS := -tags glibc
+endif
+
+%:
+	dh $@ --buildsystem=none
+
+override_dh_auto_build:
+	# Go toolchain, distributed by the Go project as the golang.org/toolchain
+	# module. Module zips don't carry file modes, so restore the executable
+	# bits like cmd/go does when it downloads a toolchain.
+	rm -rf _debbuild/src
+	mkdir -p _debbuild/src
+	unzip -q build-gomodcache/golang.org/toolchain/@v/$(TOOLCHAIN_VERSION).zip -d _debbuild/src
+	chmod 0755 $(GOROOT_DIR)/bin/* $(GOROOT_DIR)/pkg/tool/*/*
+	$(GO) version
+
+	cd beszel && $(GO) build $(GO_TAGS) -ldflags "-s -w" \
+		-o $(CURDIR)/_debbuild/beszel-agent ./internal/cmd/agent
+
+	# License texts of Go and the modules unpacked for this build.
+	cd _debbuild && find src gomodcache -path gomodcache/cache -prune -o -type f \
+		\( -name 'LICEN[CS]E*' -o -name 'COPYING*' -o -name 'NOTICE*' \) -print | \
+		LC_ALL=C sort | while read -r f; do \
+			printf '\n==== %s\n\n' "$${f#*/}"; cat "$$f"; \
+		done > go-licenses.txt
+
+override_dh_auto_clean:
+	rm -rf _debbuild

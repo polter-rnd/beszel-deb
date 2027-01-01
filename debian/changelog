@@ -1,0 +1,10 @@
+beszel-agent (0.22.0+devass1) unstable; urgency=medium
+
+  * New upstream release.
+  * Build on OBS straight from the beszel-deb git repository, instead of from
+    an uploaded source package with vendored Go modules.
+  * Build with Go 1.27.5.
+  * Ship the license texts of Go and the bundled Go modules.
+  * Keep the rest of /etc/beszel-agent.conf when adding a missing KEY.
+
+ -- Pavel Artsishevsky <polter.rnd@gmail.com>  Fri, 01 Jan 2027 16:00:00 +0100

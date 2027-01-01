@@ -1,0 +1,3 @@
+[submodule "beszel"]
+	path = beszel
+	url = https://github.com/henrygd/beszel.git
