@@ -1,3 +1,10 @@
+beszel-agent (0.22.0+devass2) unstable; urgency=medium
+
+  * Suggest smartmontools, which disk health monitoring needs.
+  * Mention WebSocket connections in the package description.
+
+ -- Pavel Artsishevsky <polter.rnd@gmail.com>  Fri, 01 Jan 2027 16:03:19 +0100
+
 beszel-agent (0.22.0+devass1) unstable; urgency=medium
 
   * New upstream release.

@@ -11,6 +11,7 @@ Package: beszel-agent
 Architecture: amd64 arm64
 Pre-Depends: ${misc:Pre-Depends}, adduser, debconf (>= 0.5) | debconf-2.0
 Depends: ${misc:Depends}, ${shlibs:Depends}
+Suggests: smartmontools
 Description: agent for Beszel, a lightweight server monitoring platform
  Beszel is a lightweight server monitoring platform that includes Docker
  statistics, historical data, and alert functions. It has a friendly web
@@ -19,4 +20,4 @@ Description: agent for Beszel, a lightweight server monitoring platform
  API access.
  .
  This package contains the beszel-agent, which runs on monitored systems
- and reports statistics to a beszel hub over SSH.
+ and reports statistics to a beszel hub over SSH or WebSocket.
